@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>TaskSphere - Premium Personal Dashboard</title>
+	<!-- FontAwesome for modern premium icons -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<div id="app-container">
+
+		<!-- Sidebar / Navigation -->
+		<aside id="app-sidebar">
+			<div class="brand">
+				<div class="brand-icon">
+					<i class="fa-solid fa-compass-drafting"></i>
+				</div>
+				<h1>TaskSphere</h1>
+			</div>
+
+			<!-- Quick Navigation / Filters -->
+			<div class="menu-section">
+				<h2 class="menu-title">Filters</h2>
+				<ul class="menu-list">
+					<li class="menu-item active" data-filter="all">
+						<div class="menu-item-left">
+							<i class="fa-solid fa-list-check"></i>
+							<span>All Tasks</span>
+						</div>
+						<span class="badge-count" id="count-all">0</span>
+					</li>
+					<li class="menu-item" data-filter="today">
+						<div class="menu-item-left">
+							<i class="fa-solid fa-calendar-day"></i>
+							<span>Today</span>
+						</div>
+						<span class="badge-count" id="count-today">0</span>
+					</li>
+					<li class="menu-item" data-filter="upcoming">
+						<div class="menu-item-left">
+							<i class="fa-solid fa-calendar-days"></i>
+							<span>Upcoming</span>
+						</div>
+						<span class="badge-count" id="count-upcoming">0</span>
+					</li>
+					<li class="menu-item" data-filter="completed">
+						<div class="menu-item-left">
+							<i class="fa-solid fa-circle-check"></i>
+							<span>Completed</span>
+						</div>
+						<span class="badge-count" id="count-completed">0</span>
+					</li>
+				</ul>
+			</div>
+
+			<!-- Lists Section -->
+			<div class="menu-section">
+				<h2 class="menu-title">Projects / Lists</h2>
+				<div class="custom-lists-container">
+					<ul class="menu-list" id="custom-lists">
+						<!-- Dynamically populated custom lists -->
+					</ul>
+				</div>
+				<form id="add-list-form" class="add-list-form">
+					<input type="text" id="new-list-input" placeholder="New list name..." required maxlength="20">
+					<button type="submit" title="Add List"><i class="fa-solid fa-plus"></i></button>
+				</form>
+			</div>
+		</aside>
+
+		<!-- Main Dashboard Area -->
+		<main>
+			<header>
+				<div class="header-title-area">
+					<div style="display: flex; align-items: center; gap: 12px;">
+						<button id="mobile-menu-btn" class="mobile-header-toggle">
+							<i class="fa-solid fa-bars"></i>
+						</button>
+						<h2 id="current-view-title">All Tasks</h2>
+					</div>
+					<p id="current-date-str">Loading date...</p>
+				</div>
+
+				<!-- Search bar -->
+				<div class="search-bar">
+					<i class="fa-solid fa-magnifying-glass"></i>
+					<input type="text" id="search-input" placeholder="Search tasks...">
+				</div>
+			</header>
+
+			<!-- Stats Grid -->
+			<section class="stats-grid">
+				<div class="stat-card active-tasks">
+					<div class="stat-info">
+						<h3>Pending</h3>
+						<div class="stat-number" id="stats-pending">0</div>
+					</div>
+					<div class="stat-icon">
+						<i class="fa-solid fa-clock"></i>
+					</div>
+				</div>
+
+				<div class="stat-card completed">
+					<div class="stat-info">
+						<h3>Completed</h3>
+						<div class="stat-number" id="stats-completed">0</div>
+					</div>
+					<div class="stat-icon">
+						<i class="fa-solid fa-check-double"></i>
+					</div>
+				</div>
+
+				<div class="stat-card overdue">
+					<div class="stat-info">
+						<h3>Overdue</h3>
+						<div class="stat-number" id="stats-overdue">0</div>
+					</div>
+					<div class="stat-icon">
+						<i class="fa-solid fa-triangle-exclamation"></i>
+					</div>
+				</div>
+
+				<div class="stat-card completion-rate">
+					<div class="stat-info" style="width: 100%;">
+						<h3>Completion</h3>
+						<div style="display: flex; align-items: baseline; justify-content: space-between;">
+							<div class="stat-number" id="stats-ratio">0%</div>
+							<span class="badge-count" id="stats-total-ratio">0/0</span>
+						</div>
+						<div class="progress-ring-container">
+							<div class="progress-bar-bg">
+								<div class="progress-bar-fill" id="progress-bar-fill"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Create Task Card -->
+			<section class="create-task-card">
+				<div class="create-task-header">
+					<h3><i class="fa-solid fa-circle-plus"></i> Create New Task</h3>
+				</div>
+
+				<div class="input-main-row">
+					<div class="task-title-input-wrapper">
+						<i class="fa-solid fa-font"></i>
+						<input type="text" id="task-title-input" placeholder="What needs to be done?" required>
+					</div>
+				</div>
+
+				<div class="input-details-row">
+					<div class="input-group">
+						<label for="task-list-select">Project / List</label>
+						<select id="task-list-select">
+							<option value="general">General</option>
+							<!-- Populated custom options -->
+						</select>
+					</div>
+
+					<div class="input-group">
+						<label for="task-due-date">Due Date & Time</label>
+						<input type="datetime-local" id="task-due-date">
+					</div>
+
+					<div class="input-group">
+						<label for="task-priority-select">Priority</label>
+						<select id="task-priority-select">
+							<option value="low">Low</option>
+							<option value="medium" selected>Medium</option>
+							<option value="high">High</option>
+						</select>
+					</div>
+
+					<button id="add-task-btn" class="add-task-btn">
+						<i class="fa-solid fa-plus"></i> Add Task
+					</button>
+				</div>
+			</section>
+
+			<!-- Task Lists & Filter Section -->
+			<section class="tasks-container">
+				<div class="filter-tabs">
+					<button class="filter-tab active" data-subfilter="all">All</button>
+					<button class="filter-tab" data-subfilter="pending">Pending</button>
+					<button class="filter-tab" data-subfilter="completed">Completed</button>
+					<button class="filter-tab" data-subfilter="overdue">Overdue</button>
+				</div>
+
+				<ul id="todo-list">
+					<!-- Dynamic Task Cards will go here -->
+					 
+				</ul>
+			</section>
+		</main>
+
+		<!-- Task Edit Modal -->
+		<div class="modal-overlay" id="edit-modal">
+			<div class="modal-card">
+				<div class="modal-header">
+					<h3>Edit Task</h3>
+					<button class="modal-close" id="modal-close-btn">&times;</button>
+				</div>
+				<div class="modal-body">
+					<div class="input-group">
+						<label for="edit-task-title">Task Title</label>
+						<div class="task-title-input-wrapper" style="position: relative;">
+							<i class="fa-solid fa-font"
+								style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+							<input type="text" id="edit-task-title" style="padding-left: 36px; width: 100%;" required>
+						</div>
+					</div>
+					<div class="input-group">
+						<label for="edit-task-list">Project / List</label>
+						<select id="edit-task-list">
+							<option value="general">General</option>
+						</select>
+					</div>
+					<div class="input-group">
+						<label for="edit-task-date">Due Date & Time</label>
+						<input type="datetime-local" id="edit-task-date">
+					</div>
+					<div class="input-group">
+						<label for="edit-task-priority">Priority</label>
+						<select id="edit-task-priority">
+							<option value="low">Low</option>
+							<option value="medium">Medium</option>
+							<option value="high">High</option>
+						</select>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button class="btn-secondary" id="modal-cancel-btn">Cancel</button>
+					<button class="btn-primary" id="modal-save-btn">Save Changes</button>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<script src="index.js"></script>
+</body>
+
+</html>
