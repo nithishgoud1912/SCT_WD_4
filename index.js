@@ -1,12 +1,21 @@
 document.addEventListener("DOMContentLoaded", () => {
   // ---------- State Management ----------
-  let lists = JSON.parse(localStorage.getItem("tasksphere_lists_clean")) || [
+  function readArray(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(value) ? value : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  let lists = readArray("tasksphere_lists_clean", [
     { id: "general", name: "General", icon: "fa-briefcase" },
     { id: "work", name: "Work", icon: "fa-laptop-code" },
     { id: "personal", name: "Personal", icon: "fa-house-user" },
-  ];
+  ]);
 
-  let todos = JSON.parse(localStorage.getItem("tasksphere_todos_clean")) || [];
+  let todos = readArray("tasksphere_todos_clean", []);
 
   // Active view filters
   let activeSidebarFilter = { type: "filter", value: "all" }; // type: 'filter' or 'list'
@@ -133,6 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
     customListsContainer.innerHTML = "";
 
     // Clear select boxes
+    const previousList = taskListSelect.value;
     taskListSelect.innerHTML = "";
     editTaskList.innerHTML = "";
 
@@ -215,6 +225,8 @@ document.addEventListener("DOMContentLoaded", () => {
       optEdit.textContent = list.name;
       editTaskList.appendChild(optEdit);
     });
+    const targetList = activeSidebarFilter.type === "list" ? activeSidebarFilter.value : previousList;
+    if (lists.some((list) => list.id === targetList)) taskListSelect.value = targetList;
   }
 
   function deleteList(listId) {
@@ -350,7 +362,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (val === "upcoming") {
         const nowTime = Date.now();
         filteredTodos = filteredTodos.filter(
-          (t) => t.dueDate && new Date(t.dueDate).getTime() > nowTime,
+          (t) => !t.isCompleted && t.dueDate && new Date(t.dueDate).getTime() > nowTime,
         );
       } else if (val === "completed") {
         filteredTodos = filteredTodos.filter((t) => t.isCompleted);
@@ -382,10 +394,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // 4. Sort tasks:
     // Completed goes to the bottom.
     // Active tasks: Overdue first, then sorted by priority (High -> Med -> Low), then by due date.
-    filteredTodos.sort((a, b) => {
+    filteredTodos = [...filteredTodos].sort((a, b) => {
       if (a.isCompleted !== b.isCompleted) {
         return a.isCompleted ? 1 : -1;
       }
+
+      if (!a.isCompleted && isOverdue(a) !== isOverdue(b)) return isOverdue(a) ? -1 : 1;
 
       // Both active or both completed
       // Sort by priority levels
@@ -398,7 +412,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // If priority is equal, sort by due date (earlier date first)
-      if (!a.dueDate) return 1;
+      if (!a.dueDate) return b.dueDate ? 1 : 0;
       if (!b.dueDate) return -1;
       return new Date(a.dueDate) - new Date(b.dueDate);
     });
@@ -477,7 +491,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const matchedList = lists.find((l) => l.id === todo.categoryId);
       const listBadge = document.createElement("span");
       listBadge.className = "meta-badge list-badge";
-      listBadge.innerHTML = `<i class="fa-solid ${matchedList ? matchedList.icon : "fa-list"}"></i> ${matchedList ? matchedList.name : "General"}`;
+      const listIcon = document.createElement("i");
+      listIcon.className = `fa-solid ${matchedList?.icon || "fa-list"}`;
+      listBadge.append(listIcon, ` ${matchedList?.name ?? "General"}`);
       metaRow.appendChild(listBadge);
 
       // 2. Due Date Badge
